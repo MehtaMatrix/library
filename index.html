@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Library Manager Pro v10</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --dark: #0b1120;
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      margin: 0;
+      background: radial-gradient(circle at top right, #eef2ff 0%, var(--bg) 45%);
+      color: var(--text);
+    }
+    header {
+      background: linear-gradient(135deg, var(--dark) 0%, #172554 100%);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.25);
+    }
+    .brand-title { font-size: 17px; font-weight: 800; }
+    .hdr-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 11.5px; color: #cbd5e1; margin-top: 4px; }
+    .pill { padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 11px; }
+    .cnt-ok { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+    .cnt-warn { background: rgba(245,158,11,0.22); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); }
+    .cnt-exp { background: rgba(239,68,68,0.22); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
+    .sync-pill { background: rgba(99,102,241,0.28); color: #c7d2fe; border: 1px solid rgba(129,140,248,0.45); }
+    .user-pill { background: rgba(255,255,255,0.12); color: #f8fafc; border: 1px solid rgba(255,255,255,0.18); }
+
+    .container { max-width: 1380px; margin: 18px auto; padding: 0 16px 40px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .card { background: var(--card); border-radius: var(--radius); padding: 18px; border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 16px; }
+    .kpi-card { margin: 0; }
+    .kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi { font-size: 24px; font-weight: 800; margin-top: 6px; }
+
+    .row { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 12px; align-items: center; }
+    input, select, button { padding: 9px 12px; border-radius: 9px; border: 1px solid var(--border); font-size: 13.5px; max-width: 100%; }
+    button { background: var(--primary); color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button:hover { background: var(--primary-hover); }
+    button.secondary { background: #334155; }
+    button.success { background: #059669; }
+    button.wa { background: #0d9488; }
+    button.warn { background: #d97706; }
+    button.danger { background: #dc2626; }
+    button.purple { background: #6366f1; }
+
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 6px; background: #e9eef7; border-radius: 12px; margin-bottom: 16px; }
+    .tabs button { background: transparent; color: #334155; white-space: nowrap; border-radius: 9px; }
+    .tabs button.active { background: #fff; color: var(--primary); box-shadow: 0 2px 8px rgba(15,23,42,0.08); }
+
+    .table-wrap { width: 100%; overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; background: #fff; min-width: 800px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid #eef2f6; text-align: left; font-size: 13px; vertical-align: top; }
+    th { background: #f8fafc; color: #475569; font-weight: 700; font-size: 12px; }
+
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; margin: 1px; }
+    .due { background: #fee2e2; color: #991b1b; }
+    .partial { background: #fef3c7; color: #92400e; }
+    .ok { background: #dcfce7; color: #166534; }
+
+    .seat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+    .seat-box { border: 1px solid var(--border); border-radius: 12px; padding: 11px; background: #f8fafc; }
+    .shift-chip { display: block; width: 100%; text-align: left; margin: 5px 0; padding: 7px 9px; border-radius: 8px; font-size: 12px; font-weight: 600; color: #fff; cursor: pointer; }
+    .free { background: #10b981; }
+    .occ { background: #ef4444; }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(2,6,23,0.62); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60; }
+    .modal { background: #fff; border-radius: 16px; padding: 20px; width: 100%; max-width: 880px; max-height: 92vh; overflow-y: auto; }
+    .receipt-thumb { max-width: 110px; max-height: 80px; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; }
+    .receipt-box { border: 2px dashed #94a3b8; border-radius: 12px; padding: 20px; background: #fff; }
+
+    .overlay-screen { position: fixed; inset: 0; background: radial-gradient(circle at top, #1e293b 0%, #020617 100%); color: #fff; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .auth-screen { z-index: 120; }
+    .lock-screen { display: none; z-index: 100; }
+    .overlay-card { background: rgba(30,41,59,0.94); border: 1px solid rgba(148,163,184,0.25); border-radius: 18px; padding: 28px; max-width: 430px; width: 100%; }
+    .overlay-card input { width: 100%; margin-bottom: 12px; color: #0f172a; background: #fff; }
+    .staff-lock-banner { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; margin-bottom: 14px; display: none; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #receiptModal, #receiptModal * { visibility: visible; }
+      #receiptModal { position: static; background: none; display: block !important; padding: 0; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="authScreen" class="overlay-screen auth-screen">
+  <div class="overlay-card">
+    <div class="pill sync-pill" style="display:inline-block;margin-bottom:10px">Firebase Auth</div>
+    <h2 style="margin:0 0 6px">Library Account Login</h2>
+    <p style="font-size:13px;color:#cbd5e1;margin:0 0 16px">Email aur Password se login karein. Har account ka data alag sync hoga.</p>
+    <input id="authEmail" type="email" placeholder="Email (e.g. owner@library.com)" autocomplete="email" />
+    <input id="authPassword" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" />
+    <div class="row" style="margin-bottom:0">
+      <button id="btnSignIn" class="success" style="flex:1">Sign In</button>
+      <button id="btnSignUp" class="purple" style="flex:1">Create Account</button>
+    </div>
+    <p id="authError" style="font-size:12px;color:#fca5a5;margin:12px 0 0;min-height:16px"></p>
+  </div>
+</div>
+
+<div id="lockScreen" class="overlay-screen lock-screen">
+  <div class="overlay-card">
+    <h2 style="margin:0 0 6px">Subscription Expired</h2>
+    <p id="lockInfo" style="font-size:13px;color:#cbd5e1;margin:0 0 14px"></p>
+    <div class="row">
+      <input id="unlockInput" placeholder="Admin Plan Code (M1-..., M3-..., H6-..., Y1-...)" style="flex:1;color:#0f172a;background:#fff" />
+      <button id="btnUnlockLock" class="success">Activate Plan</button>
+    </div>
+    <div class="row" style="margin-bottom:0">
+      <button id="btnExportLock" class="secondary">Backup (JSON)</button>
+      <button id="btnLogoutLock" class="danger">Logout</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div>
+    <div class="brand-title" id="hdrLibName">Library Manager Pro v10</div>
+    <div class="hdr-meta">
+      <span id="hdrSub">Firebase Cloud · <span id="licenseBadge">Active</span></span>
+      <span id="daysBadge" class="pill cnt-ok">Trial Active</span>
+      <span id="syncBadge" class="pill sync-pill">Auth Required</span>
+      <span id="userBadge" class="pill user-pill">Not Logged In</span>
+      <span id="saveStatus">Ready</span>
+    </div>
+  </div>
+  <div class="row" style="margin:0">
+    <select id="roleSelect">
+      <option value="Owner">Role: Owner</option>
+      <option value="Staff">Role: Counter Staff</option>
+    </select>
+    <label style="font-size:12px">Date: <input id="refDate" type="date" style="padding:6px 8px" /></label>
+    <button id="btnAccountInfo" class="purple">Account</button>
+    <button id="btnSave" class="success">Save</button>
+    <button id="btnCsv" class="secondary">CSV</button>
+    <button id="btnBackup" class="secondary">Backup</button>
+    <button id="btnRestore" class="secondary owner-only">Restore</button>
+    <input id="importFile" type="file" accept=".json" style="display:none" />
+    <button id="btnLogout" class="danger">Logout</button>
+  </div>
+</header>
+
+<div class="container">
+  <div id="staffBanner" class="staff-lock-banner">Counter Staff Mode: Settings, Delete aur Restore lock hain.</div>
+  <div class="grid" id="kpis"></div>
+
+  <div class="tabs">
+    <button class="active" data-tab="students">Students & Cycles</button>
+    <button data-tab="seatmap">Seat Map</button>
+    <button data-tab="shiftconfig" class="owner-only">Shift Designer</button>
+    <button data-tab="reminders">WhatsApp Dues</button>
+    <button data-tab="expenses">Expenses</button>
+    <button data-tab="attendance">Attendance</button>
+    <button data-tab="reports">Staff Cash Report</button>
+    <button data-tab="settings" class="owner-only">Settings & Plan</button>
+  </div>
+
+  <div id="tab-students" class="card">
+    <h3 style="margin:0 0 12px">Add Student / Seat Shift</h3>
+    <div class="row">
+      <input id="sName" placeholder="Student Name" />
+      <input id="sPhone" placeholder="WhatsApp Number" style="width:150px" />
+      <input id="sDoa" type="date" />
+      <input id="sSeat" placeholder="Seat (1 or S-01)" style="width:130px" />
+      <select id="sShift" style="min-width:175px"></select>
+      <input id="sFee" type="number" placeholder="Fee/Mo (₹)" style="width:120px" />
+      <input id="sInitPaid" type="number" placeholder="Paid (₹)" style="width:110px" />
+      <select id="sMode"><option value="Cash">Cash</option><option value="Online">Online</option></select>
+      <select id="sHandedTo" style="min-width:125px"></select>
+      <input id="sReceipt" type="file" accept="image/*" style="display:none;max-width:170px" />
+      <button id="btnAddStudent">Add Student</button>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Name</th><th>DOA</th><th>Seat & Shift</th><th>Fee</th><th>Cycles</th><th>Paid</th><th>Due</th><th>Actions</th></tr></thead><tbody id="studentRows"></tbody></table>
+    </div>
+  </div>
+
+  <div id="tab-seatmap" class="card" style="display:none">
+    <div class="row">
+      <h3 style="margin:0;margin-right:auto">Seat Map Grid</h3>
+      <label class="owner-only">Seats: <input id="totalSeats" type="number" value="30" min="1" max="300" style="width:80px" /></label>
+      <span class="badge ok">Empty</span><span class="badge due">Occupied</span>
+    </div>
+    <div class="seat-grid" id="seatGrid"></div>
+  </div>
+
+  <div id="tab-shiftconfig" class="card" style="display:none">
+    <h3 style="margin:0 0 12px">Per-Seat Custom Shift Designer</h3>
+    <div class="row">
+      <input id="rFrom" type="number" value="1" min="1" style="width:80px" /><span>to</span>
+      <input id="rTo" type="number" value="10" min="1" style="width:80px" />
+      <input id="shLabel" placeholder="Shift Name" style="width:150px" />
+      <input id="shStart" type="time" value="06:00" /><span>to</span><input id="shEnd" type="time" value="10:00" />
+      <button id="btnApplyRange">Apply Range</button>
+      <button id="btnClearRange" class="danger">Clear Range</button>
+      <button id="btnResetShifts" class="secondary">Reset Default</button>
+    </div>
+    <div class="row"><label>Seat: <select id="inspectSeat"></select></label></div>
+    <div class="table-wrap"><table><thead><tr><th>Seat</th><th>Shift</th><th>Time</th><th>Action</th></tr></thead><tbody id="seatShiftRows"></tbody></table></div>
+  </div>
+
+  <div id="tab-reminders" class="card" style="display:none">
+    <h3 style="margin:0 0 12px">Pending / Partial Dues</h3>
+    <div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Seat/Shift</th><th>Due Cycles</th><th>Total Due</th><th>WhatsApp</th></tr></thead><tbody id="reminderRows"></tbody></table></div>
+  </div>
+
+  <div id="tab-expenses" class="card" style="display:none">
+    <h3 style="margin:0 0 12px">Library Expenditure</h3>
+    <div class="row"><input id="eTitle" placeholder="Title" /><input id="eAmt" type="number" placeholder="Amount (₹)" style="width:130px" /><input id="eDate" type="date" /><button id="btnAddExpense">Add Expense</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Date</th><th>Title</th><th>Amount</th></tr></thead><tbody id="expenseRows"></tbody></table></div>
+  </div>
+
+  <div id="tab-attendance" class="card" style="display:none">
+    <h3 style="margin:0 0 12px">Attendance (Optional)</h3>
+    <div class="row"><input id="attDate" type="date" /></div>
+    <div class="table-wrap"><table><thead><tr><th>Name</th><th>Seat/Shift</th><th>Status</th><th>Toggle</th></tr></thead><tbody id="attRows"></tbody></table></div>
+  </div>
+
+  <div id="tab-reports" class="card" style="display:none">
+    <h3 style="margin:0 0 12px">Staff-Wise Cash & Online Collection Summary</h3>
+    <div class="table-wrap"><table><thead><tr><th>Staff / Mode</th><th>Transactions</th><th>Total Amount (₹)</th></tr></thead><tbody id="reportRows"></tbody></table></div>
+  </div>
+
+  <div id="tab-settings" class="card" style="display:none">
+    <h3 style="margin:0 0 12px">White-Label & Subscription</h3>
+    <div class="row">
+      <input id="cfgName" placeholder="Library Name" style="flex:1" />
+      <input id="cfgPhone" placeholder="Phone" style="width:160px" />
+      <input id="cfgUpi" placeholder="UPI ID" style="width:180px" />
+      <label style="font-size:12px">Expiry: <input id="cfgExpiry" type="date" readonly /></label>
+    </div>
+    <div class="row">
+      <input id="cfgAddress" placeholder="Address" style="flex:1" />
+      <input id="cfgStaff" placeholder="Staff (Owner, Rahul, Amit)" style="flex:1" />
+    </div>
+    <div class="row">
+      <input id="cfgFooter" placeholder="Receipt Footer" style="flex:1" />
+      <button id="btnSaveSettings" class="success">Save Settings</button>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:16px 0" />
+    <div class="row">
+      <input id="settingsUnlockInput" placeholder="Admin se mila Plan Code dalein" style="width:260px" />
+      <button id="btnUnlockSettings" class="purple">Activate Plan</button>
+      <span id="usedCodesInfo" style="font-size:12px;color:var(--muted)"></span>
+    </div>
+  </div>
+</div>
+
+<div id="cloudModal" class="modal-bg">
+  <div class="modal" style="max-width:520px">
+    <div class="row" style="justify-content:space-between;margin-top:0">
+      <h3 style="margin:0">Account & Cloud Sync</h3>
+      <button id="btnCloseCloud" class="secondary">Close</button>
+    </div>
+    <div id="cloudStatusText" style="font-size:13px;background:#f8fafc;border:1px solid var(--border);padding:12px;border-radius:10px"></div>
+  </div>
+</div>
+
+<div id="profileModal" class="modal-bg">
+  <div class="modal">
+    <div class="row" style="justify-content:space-between;margin-top:0">
+      <h3 id="pfTitle" style="margin:0">Student Profile</h3>
+      <button id="btnCloseProfile" class="secondary">Close</button>
+    </div>
+    <div id="pfSummary" class="row" style="font-size:13px"></div>
+    <div id="pfCycles"></div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:14px 0" />
+    <h4 style="margin:6px 0 10px">Record Payment</h4>
+    <div class="row">
+      <select id="payCycleSelect" style="min-width:230px"></select>
+      <input id="payAmt" type="number" placeholder="Amount (₹)" style="width:120px" />
+      <input id="payDate" type="date" />
+      <select id="payMode"><option value="Cash">Cash</option><option value="Online">Online</option></select>
+      <select id="payHandedTo" style="min-width:125px"></select>
+      <input id="payReceiptFile" type="file" accept="image/*" style="display:none;max-width:180px" />
+      <button id="btnRecordPayment" class="success">Save & Receipt</button>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Date</th><th>Cycle</th><th>Amount</th><th>Mode</th><th>Proof</th><th>Actions</th></tr></thead><tbody id="pfHistoryRows"></tbody></table></div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:14px 0" />
+    <h4 style="margin:6px 0 10px">Edit Profile</h4>
+    <div class="row">
+      <input id="edName" placeholder="Name" /><input id="edPhone" placeholder="Phone" style="width:135px" />
+      <input id="edDoa" type="date" /><input id="edFee" type="number" placeholder="Fee" style="width:110px" />
+    </div>
+    <div class="row">
+      <input id="edSeat" style="width:110px" /><select id="edShift" style="flex:1"></select>
+      <button id="btnSaveProfileEdit" class="warn">Update</button>
+    </div>
+  </div>
+</div>
+
+<div id="receiptModal" class="modal-bg">
+  <div class="modal">
+    <div class="row no-print" style="justify-content:space-between;margin-top:0">
+      <h3 style="margin:0">Fee Receipt</h3>
+      <div class="row" style="margin:0">
+        <button id="btnPrintReceipt" class="success">Print / PDF</button>
+        <button id="btnDownloadReceipt" class="purple">Download</button>
+        <button id="btnWaReceipt" class="wa">WhatsApp</button>
+        <button id="btnCloseReceipt" class="secondary">Close</button>
+      </div>
+    </div>
+    <div id="receiptContent" class="receipt-box"></div>
+  </div>
+</div>
+
+<div id="imgModal" class="modal-bg">
+  <img id="imgPreview" style="max-width:92vw;max-height:88vh;border-radius:12px;border:3px solid #fff" />
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAQ-Y9Webk-vMdQ7P-DBhTAZr-WbzT1A0o",
+  authDomain: "library-management-softw-d7018.firebaseapp.com",
+  projectId: "library-management-softw-d7018",
+  storageBucket: "library-management-softw-d7018.firebasestorage.app",
+  messagingSenderId: "465662841710",
+  appId: "1:465662841710:web:db794655f9c44df463277f",
+  measurementId: "G-108RC7021K"
+};
+
+const app = initializeApp(firebaseConfig);
+const firestoreDb = getFirestore(app);
+const auth = getAuth(app);
+
+const STORAGE_PREFIX = 'lib_v10_';
+const DEFAULT_SHIFTS = [
+  { name:'Morning', start:'06:00', end:'10:00' },
+  { name:'Afternoon', start:'10:00', end:'14:00' },
+  { name:'Evening', start:'14:00', end:'18:00' },
+  { name:'Night', start:'18:00', end:'22:00' }
+];
+const todayStr = () => new Date().toISOString().slice(0, 10);
+const getRefDate = () => refDate.value || todayStr();
+
+function parseYMD(str){ const [y,m,d]=(str||todayStr()).split('-').map(Number); return new Date(y,(m||1)-1,d||1); }
+function fmtYMD(dt){ return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`; }
+function addDays(dStr, days){ const d=parseYMD(dStr); d.setDate(d.getDate()+days); return fmtYMD(d); }
+function daysBetweenUTC(fromStr, toStr){
+  const [fy,fm,fd]=fromStr.split('-').map(Number), [ty,tm,td]=toStr.split('-').map(Number);
+  return Math.round((Date.UTC(ty,tm-1,td)-Date.UTC(fy,fm-1,fd))/86400000);
+}
+function addMonthsKeepDay(baseStr, months){
+  const orig=parseYMD(baseStr), day=orig.getDate(), target=new Date(orig.getFullYear(), orig.getMonth()+months, 1);
+  target.setDate(Math.min(day, new Date(target.getFullYear(), target.getMonth()+1, 0).getDate()));
+  return fmtYMD(target);
+}
+function normalizeSeat(raw){ const c=String(raw||'').trim().toUpperCase().replace(/^S-?/,''); const n=parseInt(c,10); return (!Number.isNaN(n)&&n>0)?`S-${String(n).padStart(2,'0')}`:String(raw||'').trim().toUpperCase(); }
+function shiftKey(sh){ return `${sh.name} (${sh.start}-${sh.end})`; }
+function cleanPhone(raw){ const d=String(raw||'').replace(/\D/g,''); return d.length===10?'91'+d:d; }
+
+function makeDefaultDb(){
+  const seatShifts={};
+  for(let i=1;i<=30;i++) seatShifts[`S-${String(i).padStart(2,'0')}`]=DEFAULT_SHIFTS.map(x=>({...x}));
+  return {
+    settings:{ name:'Library Manager Pro v10', phone:'', upi:'', address:'', staff:['Owner','Rahul','Amit'], footer:'Thank you!', expiryDate:addDays(todayStr(),7), usedCodes:[], customCodes:{} },
+    totalSeats:30, seatShifts, students:[], expenses:[], attendance:{}
+  };
+}
+
+let db = makeDefaultDb(), currentUser = null, activeProfileId = null, lastReceiptHtml = '', unsubscribeCloud = null, isApplyingRemote = false;
+
+function ensureSeatShifts(code){ if(!db.seatShifts[code]||!db.seatShifts[code].length) db.seatShifts[code]=DEFAULT_SHIFTS.map(x=>({...x})); return db.seatShifts[code]; }
+
+async function pushToCloud(){
+  if(!currentUser || isApplyingRemote) return;
+  try {
+    await setDoc(doc(firestoreDb, 'libraries_users', currentUser.uid), { email: currentUser.email || '', payload: db, updatedAt: Date.now() }, { merge: true });
+    syncBadge.textContent = 'Synced';
+  } catch (e) { syncBadge.textContent = 'Sync Error'; console.error(e); }
+}
+
+function save(msg='Auto-Saved'){
+  try { if(currentUser) localStorage.setItem(STORAGE_PREFIX + currentUser.uid, JSON.stringify(db)); saveStatus.textContent=`${msg} ${new Date().toLocaleTimeString()}`; }
+  catch { alert('Storage full! Export JSON backup.'); }
+  renderAll();
+  if(activeProfileId) renderProfileModal(activeProfileId);
+  pushToCloud();
+}
+
+function attachListener(user){
+  if(unsubscribeCloud) unsubscribeCloud();
+  syncBadge.textContent = 'Connecting...';
+  unsubscribeCloud = onSnapshot(doc(firestoreDb, 'libraries_users', user.uid), async (snap) => {
+    if(!snap.exists()) { await setDoc(doc(firestoreDb, 'libraries_users', user.uid), { email: user.email || '', payload: db, updatedAt: Date.now() }, { merge: true }); syncBadge.textContent='Synced'; return; }
+    const data = snap.data();
+    if(data?.payload) {
+      isApplyingRemote = true;
+      db = { ...makeDefaultDb(), ...data.payload };
+      localStorage.setItem(STORAGE_PREFIX + user.uid, JSON.stringify(db));
+      populateStaffDropdowns(); renderAll();
+      if(activeProfileId) renderProfileModal(activeProfileId);
+      isApplyingRemote = false;
+      syncBadge.textContent = 'Live';
+    }
+  }, (err) => { syncBadge.textContent = 'Rules/Net Error'; authError.textContent = err.message; });
+}
+
+function friendlyAuthError(err){
+  const code = err?.code || '';
+  if(code === 'auth/too-many-requests') return 'Zyada tries ki wajah se temporary block hai. 10-15 min baad ya Incognito mein try karein.';
+  if(code === 'auth/invalid-credential' || code === 'auth/wrong-password') return 'Email ya Password galat hai.';
+  if(code === 'auth/email-already-in-use') return 'Yeh Email pehle se registered hai. Sign In dabayein.';
+  return err?.message || 'Auth error';
+}
+
+btnSignIn.onclick = async () => {
+  authError.textContent = '';
+  const email = authEmail.value.trim(), pass = authPassword.value;
+  if(!email || !pass) return (authError.textContent = 'Email aur Password dalein.');
+  try { await signInWithEmailAndPassword(auth, email, pass); } catch(e){ authError.textContent = friendlyAuthError(e); }
+};
+btnSignUp.onclick = async () => {
+  authError.textContent = '';
+  const email = authEmail.value.trim(), pass = authPassword.value;
+  if(!email || pass.length < 6) return (authError.textContent = 'Email aur 6+ char password dalein.');
+  try { await createUserWithEmailAndPassword(auth, email, pass); } catch(e){ authError.textContent = friendlyAuthError(e); }
+};
+const doLogout = async () => { if(unsubscribeCloud) unsubscribeCloud(); await signOut(auth); };
+btnLogout.onclick = doLogout; btnLogoutLock.onclick = doLogout;
+
+onAuthStateChanged(auth, async (user) => {
+  currentUser = user;
+  if(!user){ userBadge.textContent='Not Logged In'; syncBadge.textContent='Auth Required'; authScreen.style.display='flex'; return; }
+  authScreen.style.display='none'; userBadge.textContent = user.email || user.uid;
+  try { const raw = localStorage.getItem(STORAGE_PREFIX + user.uid); db = raw ? { ...makeDefaultDb(), ...JSON.parse(raw) } : makeDefaultDb(); } catch { db = makeDefaultDb(); }
+  try {
+    const snap = await getDoc(doc(firestoreDb, 'libraries_users', user.uid));
+    if(snap.exists() && snap.data()?.payload){ db = { ...makeDefaultDb(), ...snap.data().payload }; localStorage.setItem(STORAGE_PREFIX + user.uid, JSON.stringify(db)); }
+    else await setDoc(doc(firestoreDb, 'libraries_users', user.uid), { email: user.email || '', payload: db, updatedAt: Date.now() }, { merge: true });
+  } catch(e){ console.error(e); }
+  populateStaffDropdowns(); toggleInitCash(); fillShiftSelect(sShift, 'S-01'); renderAll(); attachListener(user);
+});
+
+function applyRole(){ const isStaff = roleSelect.value === 'Staff'; document.querySelectorAll('.owner-only').forEach(el => el.style.display = isStaff ? 'none' : ''); staffBanner.style.display = isStaff ? 'block' : 'none'; }
+function applyCode(raw){
+  const code = (raw||'').trim().toUpperCase(), days = (db.settings.customCodes||{})[code];
+  if(!days) return alert('Invalid plan code!');
+  db.settings.usedCodes = db.settings.usedCodes || [];
+  if(db.settings.usedCodes.includes(code)) return alert('Code already used!');
+  db.settings.usedCodes.push(code);
+  const base = (db.settings.expiryDate && db.settings.expiryDate > todayStr()) ? db.settings.expiryDate : todayStr();
+  db.settings.expiryDate = addDays(base, days); save('Plan Activated'); alert(`Activated (+${days}d)! Expiry: ${db.settings.expiryDate}`);
+}
+btnUnlockLock.onclick = () => { applyCode(unlockInput.value); unlockInput.value=''; };
+btnUnlockSettings.onclick = () => { applyCode(settingsUnlockInput.value); settingsUnlockInput.value=''; };
+
+btnAccountInfo.onclick = () => { cloudStatusText.innerHTML = currentUser ? `<b>Email:</b> ${currentUser.email}<br><b>UID:</b> ${currentUser.uid}<br><b>Sync:</b> ${syncBadge.textContent}` : 'Not logged in'; cloudModal.style.display='flex'; };
+btnCloseCloud.onclick = () => cloudModal.style.display='none';
+btnSave.onclick = () => { save('Saved'); alert('Saved!'); };
+roleSelect.onchange = applyRole;
+refDate.onchange = renderAll;
+
+document.querySelectorAll('.tabs button').forEach(btn => btn.onclick = () => {
+  const name = btn.dataset.tab;
+  ['students','seatmap','shiftconfig','reminders','expenses','attendance','reports','settings'].forEach(t => document.getElementById('tab-'+t).style.display = t===name ? 'block' : 'none');
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderAll();
+});
+
+function populateStaffDropdowns(){ const list = db.settings.staff?.length ? db.settings.staff : ['Owner']; const opts = list.map(n=>`<option value="${n}">${n}</option>`).join(''); sHandedTo.innerHTML = opts; payHandedTo.innerHTML = opts; }
+function toggleInitCash(){ const c = sMode.value === 'Cash'; sHandedTo.style.display = c ? 'inline-block' : 'none'; sReceipt.style.display = c ? 'none' : 'inline-block'; }
+function togglePayModeFields(){ const c = payMode.value === 'Cash'; payHandedTo.style.display = c ? 'inline-block' : 'none'; payReceiptFile.style.display = c ? 'none' : 'inline-block'; }
+sMode.onchange = toggleInitCash; payMode.onchange = togglePayModeFields;
+
+function fillShiftSelect(el, code, sel=''){ el.innerHTML = ensureSeatShifts(code).map(sh => { const v = shiftKey(sh); return `<option value="${v}" ${v===sel?'selected':''}>${v}</option>`; }).join(''); }
+sSeat.onchange = () => fillShiftSelect(sShift, normalizeSeat(sSeat.value || 'S-01'));
+edSeat.onchange = () => fillShiftSelect(edShift, normalizeSeat(edSeat.value || 'S-01'));
+
+function compressImage(file){ return new Promise(res => { if(!file) return res(''); const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const sc = img.width>800?800/img.width:1, c=document.createElement('canvas'); c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc); c.getContext('2d').drawImage(img,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',0.65)); }; img.src=r.result; }; r.readAsDataURL(file); }); }
+function getStudentCycles(s, asOf=getRefDate()){ const doa=s.doa||todayStr(), fee=+s.fee||0, payments=s.payments||[], cycles=[]; let idx=0; while(idx<60){ const start=addMonthsKeepDay(doa,idx), end=addMonthsKeepDay(doa,idx+1); if(start>asOf&&idx>0) break; const label=`${start} to ${end}`, paidSum=payments.filter(p=>p.cycleLabel===label).reduce((a,b)=>a+(+b.amount||0),0), dueAmt=Math.max(0,fee-paidSum); cycles.push({start,end,label,paidSum,dueAmt,status:dueAmt===0?'paid':(paidSum>0?'partial':'due')}); if(asOf<end) break; idx++; } const totalPaid=payments.reduce((a,b)=>a+(+b.amount||0),0), dueCycles=cycles.filter(c=>c.dueAmt>0); return {cycles,dueCycles,totalPaid,totalDue:dueCycles.reduce((a,c)=>a+c.dueAmt,0)}; }
+
+btnAddStudent.onclick = async () => {
+  const name=sName.value.trim(), seat=normalizeSeat(sSeat.value), shift=sShift.value, doa=sDoa.value||todayStr(), fee=+sFee.value||0, initPaid=+sInitPaid.value||0, mode=sMode.value;
+  if(!name||!seat) return alert('Name aur Seat zaroori hai');
+  if(db.students.some(x=>normalizeSeat(x.seat)===seat && x.shift===shift)) return alert(`${seat} (${shift}) occupied hai!`);
+  const st={id:Date.now().toString(), name, phone:sPhone.value.trim(), doa, seat, shift, fee, payments:[]};
+  if(initPaid>0) st.payments.push({id:'p_'+Date.now(), date:todayStr(), cycleLabel:`${doa} to ${addMonthsKeepDay(doa,1)}`, amount:initPaid, mode, handedTo:mode==='Cash'?sHandedTo.value:'', receipt:mode==='Online'?await compressImage(sReceipt.files[0]):''});
+  db.students.push(st); sName.value=sPhone.value=sFee.value=sInitPaid.value=''; sReceipt.value=''; save();
+};
+
+function openWA(raw,msg){ const ph=cleanPhone(raw); if(!ph) return alert('Valid WhatsApp number dalein'); window.open(`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`,'_blank','noopener,noreferrer'); }
+function openReceipt(sid,pid){ const s=db.students.find(x=>x.id===sid), p=(s?.payments||[]).find(x=>x.id===pid); if(!s||!p) return; const {totalDue}=getStudentCycles(s); lastReceiptHtml=`<div style="font-family:system-ui,sans-serif;max-width:620px;margin:0 auto"><h2 style="margin:0">${db.settings.name}</h2><div style="font-size:12px;color:#475569">${db.settings.address||''} ${db.settings.phone?'| '+db.settings.phone:''}</div><hr/><p><b>Receipt:</b> ${p.id} | <b>Date:</b> ${p.date}</p><p><b>Student:</b> ${s.name} (${s.phone||'-'}) | <b>Seat:</b> ${normalizeSeat(s.seat)} (${s.shift})</p><p><b>Cycle:</b> ${p.cycleLabel}</p><p><b>Paid:</b> <span style="font-size:20px;font-weight:700">₹${p.amount}</span> (${p.mode}${p.mode==='Cash'?' → '+(p.handedTo||'Counter'):''})</p><p><b>Balance Due:</b> ₹${totalDue}</p>${db.settings.upi?`<p><b>UPI:</b> ${db.settings.upi}</p>`:''}<hr/><div style="font-size:12px;color:#64748b">${db.settings.footer||''}</div></div>`; receiptContent.innerHTML=lastReceiptHtml; btnWaReceipt.onclick=()=>openWA(s.phone,`Namaste ${s.name} ji, ${db.settings.name} receipt: Seat ${normalizeSeat(s.seat)}, Paid ₹${p.amount}, Due ₹${totalDue}.`); receiptModal.style.display='flex'; }
+btnPrintReceipt.onclick = () => window.print();
+btnDownloadReceipt.onclick = () => { const b=new Blob([`<!DOCTYPE html><html><body style="padding:20px">${lastReceiptHtml}</body></html>`],{type:'text/html'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`receipt-${Date.now()}.html`; a.click(); };
+btnCloseReceipt.onclick = () => receiptModal.style.display='none';
+imgModal.onclick = () => imgModal.style.display='none';
+
+function openProfile(id){ activeProfileId=id; payDate.value=getRefDate(); togglePayModeFields(); renderProfileModal(id); profileModal.style.display='flex'; }
+btnCloseProfile.onclick = () => { activeProfileId=null; profileModal.style.display='none'; };
+
+function renderProfileModal(id){
+  const s=db.students.find(x=>x.id===id); if(!s) return;
+  const {cycles,totalPaid,totalDue}=getStudentCycles(s);
+  pfTitle.textContent=`${s.name} — Profile & Ledger`;
+  pfSummary.innerHTML=`<span><b>DOA:</b> ${s.doa}</span><span><b>Phone:</b> ${s.phone||'-'}</span><span><b>Seat:</b> ${normalizeSeat(s.seat)} (${s.shift})</span><span><b>Paid:</b> ₹${totalPaid}</span><span class="badge ${totalDue>0?'due':'ok'}"><b>Due:</b> ₹${totalDue}</span>`;
+  pfCycles.innerHTML=cycles.map(c=>`<span class="badge ${c.status==='paid'?'ok':(c.status==='partial'?'partial':'due')}">${c.label}: ₹${c.paidSum}/₹${s.fee}</span>`).join('');
+  const firstDue=cycles.find(c=>c.dueAmt>0);
+  payCycleSelect.innerHTML=cycles.map(c=>`<option value="${c.label}" ${firstDue&&c.label===firstDue.label?'selected':''}>${c.label} (Due ₹${c.dueAmt})</option>`).join('');
+  pfHistoryRows.innerHTML=[...(s.payments||[])].reverse().map(p=>{
+    const proof=p.mode==='Cash'?`Cash → <b>${p.handedTo||'-'}</b>`:(p.receipt?`<img class="receipt-thumb" src="${p.receipt}" data-img="${p.receipt}" />`:'Online');
+    return `<tr><td>${p.date}</td><td>${p.cycleLabel}</td><td>₹${p.amount}</td><td>${p.mode}</td><td>${proof}</td><td class="row" style="margin:0"><button class="purple" data-rc="${s.id}|${p.id}">Receipt</button><button class="wa" data-wa="${s.id}|${p.id}">WA</button>${roleSelect.value==='Owner'?`<button class="danger" data-delp="${s.id}|${p.id}">X</button>`:''}</td></tr>`;
+  }).join('')||'<tr><td colspan="6">Koi payment nahi</td></tr>';
+  pfHistoryRows.querySelectorAll('[data-img]').forEach(el=>el.onclick=()=>{ imgPreview.src=el.dataset.img; imgModal.style.display='flex'; });
+  pfHistoryRows.querySelectorAll('[data-rc]').forEach(el=>el.onclick=()=>{ const [sid,pid]=el.dataset.rc.split('|'); openReceipt(sid,pid); });
+  pfHistoryRows.querySelectorAll('[data-wa]').forEach(el=>el.onclick=()=>{ const [sid,pid]=el.dataset.wa.split('|'); const st=db.students.find(x=>x.id===sid), pay=(st?.payments||[]).find(x=>x.id===pid); if(st&&pay) openWA(st.phone,`Namaste ${st.name} ji, Paid ₹${pay.amount} for ${pay.cycleLabel}.`); });
+  pfHistoryRows.querySelectorAll('[data-delp]').forEach(el=>el.onclick=()=>{ const [sid,pid]=el.dataset.delp.split('|'); const st=db.students.find(x=>x.id===sid); if(st&&confirm('Delete payment?')){ st.payments=(st.payments||[]).filter(x=>x.id!==pid); save(); } });
+  edName.value=s.name; edPhone.value=s.phone||''; edDoa.value=s.doa; edFee.value=s.fee; edSeat.value=normalizeSeat(s.seat); fillShiftSelect(edShift,normalizeSeat(s.seat),s.shift);
+}
+
+btnRecordPayment.onclick = async () => {
+  const s=db.students.find(x=>x.id===activeProfileId); if(!s) return;
+  const amount=+payAmt.value||0; if(amount<=0) return alert('Amount dalein');
+  const mode=payMode.value, pid='p_'+Date.now();
+  s.payments=s.payments||[];
+  s.payments.push({id:pid, date:payDate.value||todayStr(), cycleLabel:payCycleSelect.value, amount, mode, handedTo:mode==='Cash'?payHandedTo.value:'', receipt:mode==='Online'?await compressImage(payReceiptFile.files[0]):''});
+  payAmt.value=''; payReceiptFile.value=''; save('Payment Saved'); openReceipt(s.id,pid);
+};
+btnSaveProfileEdit.onclick = () => {
+  const s=db.students.find(x=>x.id===activeProfileId); if(!s) return;
+  const seat=normalizeSeat(edSeat.value), shift=edShift.value;
+  if(db.students.some(x=>x.id!==s.id&&normalizeSeat(x.seat)===seat&&x.shift===shift)) return alert('Seat shift clash!');
+  s.name=edName.value.trim()||s.name; s.phone=edPhone.value.trim(); s.doa=edDoa.value||s.doa; s.fee=+edFee.value||0; s.seat=seat; s.shift=shift; save();
+};
+
+totalSeats.onchange = () => { db.totalSeats=Math.max(1,Math.min(300,+totalSeats.value||30)); for(let i=1;i<=db.totalSeats;i++) ensureSeatShifts(`S-${String(i).padStart(2,'0')}`); save(); };
+btnApplyRange.onclick = () => { const f=Math.max(1,+rFrom.value||1),t=Math.max(f,+rTo.value||f),n=shLabel.value.trim(),st=shStart.value,en=shEnd.value; if(!n) return; for(let i=f;i<=t;i++){ const l=ensureSeatShifts(`S-${String(i).padStart(2,'0')}`); if(!l.some(x=>x.name===n&&x.start===st&&x.end===en)) l.push({name:n,start:st,end:en}); } if(t>db.totalSeats) db.totalSeats=t; shLabel.value=''; save(); };
+btnClearRange.onclick = () => { const f=Math.max(1,+rFrom.value||1),t=Math.max(f,+rTo.value||f); for(let i=f;i<=t;i++) db.seatShifts[`S-${String(i).padStart(2,'0')}`]=[]; save(); };
+btnResetShifts.onclick = () => { db.seatShifts={}; for(let i=1;i<=db.totalSeats;i++) db.seatShifts[`S-${String(i).padStart(2,'0')}`]=DEFAULT_SHIFTS.map(x=>({...x})); save(); };
+inspectSeat.onchange = renderSeatShiftTable;
+btnAddExpense.onclick = () => { const t=eTitle.value.trim(),a=+eAmt.value||0,d=eDate.value||todayStr(); if(!t||a<=0) return; db.expenses.push({date:d,title:t,amount:a}); eTitle.value=eAmt.value=''; save(); };
+attDate.onchange = renderAttendance;
+btnSaveSettings.onclick = () => { db.settings.name=cfgName.value.trim()||'Library Manager Pro v10'; db.settings.phone=cfgPhone.value.trim(); db.settings.upi=cfgUpi.value.trim(); db.settings.address=cfgAddress.value.trim(); db.settings.staff=(cfgStaff.value||'Owner').split(',').map(x=>x.trim()).filter(Boolean); db.settings.footer=cfgFooter.value.trim(); populateStaffDropdowns(); save('Settings Saved'); alert('Saved!'); };
+
+const doExportJson = () => { const b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`library-v10-${todayStr()}.json`; a.click(); };
+btnBackup.onclick = doExportJson; btnExportLock.onclick = doExportJson;
+btnCsv.onclick = () => { const rows=[['Name','Phone','DOA','Seat','Shift','Fee','TotalPaid','TotalDue']].concat(db.students.map(s=>{ const {totalPaid,totalDue}=getStudentCycles(s); return [s.name,s.phone||'',s.doa,normalizeSeat(s.seat),s.shift,s.fee,totalPaid,totalDue]; })); const b=new Blob([rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`students-${todayStr()}.csv`; a.click(); };
+btnRestore.onclick = () => importFile.click();
+importFile.onchange = (e) => { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ db={...makeDefaultDb(),...JSON.parse(r.result)}; populateStaffDropdowns(); save('Restored'); }; r.readAsText(f); };
+
+function checkLicense(){ const ref=getRefDate(), exp=db.settings.expiryDate||''; if(!exp){ licenseBadge.textContent='No Expiry'; daysBadge.textContent='Unlimited'; daysBadge.className='pill cnt-ok'; lockScreen.style.display='none'; return; } const diff=daysBetweenUTC(ref,exp), expired=diff<0; licenseBadge.textContent=expired?`Expired (${exp})`:`Valid till ${exp}`; daysBadge.textContent=expired?`Expired (${Math.abs(diff)}d)`:(diff===0?'Expires today':`${diff} days left`); daysBadge.className='pill '+(expired?'cnt-exp':(diff<=5?'cnt-warn':'cnt-ok')); lockScreen.style.display=expired?'flex':'none'; lockInfo.textContent=`Expiry: ${exp}. Admin Plan Code dalein.`; }
+function sumPay(days){ const cut=fmtYMD(new Date(parseYMD(getRefDate()).getTime()-(days-1)*86400000)), ref=getRefDate(); return db.students.reduce((s,st)=>s+(st.payments||[]).filter(p=>p.date>=cut&&p.date<=ref).reduce((a,b)=>a+(+b.amount||0),0),0); }
+function sumExp(days){ const cut=fmtYMD(new Date(parseYMD(getRefDate()).getTime()-(days-1)*86400000)), ref=getRefDate(); return db.expenses.filter(e=>e.date>=cut&&e.date<=ref).reduce((a,b)=>a+(+b.amount||0),0); }
+function renderKPIs(){ const d=sumPay(1),w=sumPay(7),m=sumPay(30),e=sumExp(30),due=db.students.reduce((a,s)=>a+getStudentCycles(s).totalDue,0); kpis.innerHTML=[['Daily Rev',d],['Weekly Rev',w],['Monthly Rev',m],['Expense (30d)',e],['Net (30d)',m-e],['Pending Due',due]].map(([l,v])=>`<div class="card kpi-card"><div class="kpi-label">${l}</div><div class="kpi">₹${v}</div></div>`).join(''); }
+function renderStudents(){ studentRows.innerHTML=db.students.map(s=>{ const {cycles,totalPaid,totalDue}=getStudentCycles(s); return `<tr><td><b>${s.name}</b><br><span style="color:#64748b">${s.phone||'-'}</span></td><td>${s.doa}</td><td>${normalizeSeat(s.seat)} · ${s.shift}</td><td>₹${s.fee}</td><td>${cycles.map(c=>`<span class="badge ${c.status==='paid'?'ok':(c.status==='partial'?'partial':'due')}">${c.start.slice(5)} ${c.status==='paid'?'OK':'₹'+c.dueAmt}</span>`).join('')}</td><td>₹${totalPaid}</td><td><span class="badge ${totalDue>0?'due':'ok'}">₹${totalDue}</span></td><td class="row" style="margin:0"><button class="purple" data-pf="${s.id}">Profile</button>${totalDue>0?`<button class="wa" data-duewa="${s.id}">WA</button>`:''}${roleSelect.value==='Owner'?`<button class="danger" data-dels="${s.id}">Del</button>`:''}</td></tr>`; }).join(''); studentRows.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>openProfile(b.dataset.pf)); studentRows.querySelectorAll('[data-duewa]').forEach(b=>b.onclick=()=>{ const s=db.students.find(x=>x.id===b.dataset.duewa); if(s) openWA(s.phone,`Namaste ${s.name} ji, fee due ₹${getStudentCycles(s).totalDue}.`); }); studentRows.querySelectorAll('[data-dels]').forEach(b=>b.onclick=()=>{ if(confirm('Delete student?')){ db.students=db.students.filter(x=>x.id!==b.dataset.dels); save(); } }); }
+function renderSeatMap(){ totalSeats.value=db.totalSeats; const occ={}; db.students.forEach(s=>occ[`${normalizeSeat(s.seat)}|${s.shift}`]=s); let html=''; for(let i=1;i<=db.totalSeats;i++){ const c=`S-${String(i).padStart(2,'0')}`; html+=`<div class="seat-box"><b>${c}</b>${ensureSeatShifts(c).map(sh=>{ const k=shiftKey(sh),st=occ[`${c}|${k}`]; return `<div class="shift-chip ${st?'occ':'free'}">${st?'OCC ':'FREE '}${k}${st?' · '+st.name:''}</div>`; }).join('')}</div>`; } seatGrid.innerHTML=html; }
+function renderSeatShiftTable(){ const prev=inspectSeat.value, opts=[]; for(let i=1;i<=db.totalSeats;i++){ const c=`S-${String(i).padStart(2,'0')}`; opts.push(`<option value="${c}" ${c===prev?'selected':''}>${c}</option>`); } inspectSeat.innerHTML=opts.join(''); const c=inspectSeat.value||'S-01'; seatShiftRows.innerHTML=ensureSeatShifts(c).map((sh,i)=>`<tr><td>${c}</td><td>${sh.name}</td><td>${sh.start}-${sh.end}</td><td><button class="danger" data-rm="${c}|${i}">Remove</button></td></tr>`).join(''); seatShiftRows.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ const [code,idx]=b.dataset.rm.split('|'); ensureSeatShifts(code).splice(+idx,1); save(); }); }
+function renderReminders(){ const list=db.students.map(s=>({s,...getStudentCycles(s)})).filter(x=>x.totalDue>0); reminderRows.innerHTML=list.map(({s,dueCycles,totalDue})=>`<tr><td>${s.name}</td><td>${s.phone||'-'}</td><td>${normalizeSeat(s.seat)} · ${s.shift}</td><td>${dueCycles.map(c=>c.label+' (₹'+c.dueAmt+')').join('<br>')}</td><td><b>₹${totalDue}</b></td><td><button class="wa" data-rw="${s.id}">Open WA</button></td></tr>`).join('')||'<tr><td colspan="6">Koi due nahi</td></tr>'; reminderRows.querySelectorAll('[data-rw]').forEach(b=>b.onclick=()=>{ const s=db.students.find(x=>x.id===b.dataset.rw); if(s) openWA(s.phone,`Namaste ${s.name} ji, fee due ₹${getStudentCycles(s).totalDue}.`); }); }
+function renderExpenses(){ expenseRows.innerHTML=[...db.expenses].reverse().map(e=>`<tr><td>${e.date}</td><td>${e.title}</td><td>₹${e.amount}</td></tr>`).join(''); }
+function renderAttendance(){ if(!attDate.value) attDate.value=getRefDate(); const d=attDate.value; db.attendance[d]=db.attendance[d]||{}; attRows.innerHTML=db.students.map(s=>{ const p=!!db.attendance[d][s.id]; return `<tr><td>${s.name}</td><td>${normalizeSeat(s.seat)} · ${s.shift}</td><td>${p?'Present':'Absent'}</td><td><button data-att="${d}|${s.id}">Toggle</button></td></tr>`; }).join(''); attRows.querySelectorAll('[data-att]').forEach(b=>b.onclick=()=>{ const [d,id]=b.dataset.att.split('|'); db.attendance[d][id]=!db.attendance[d][id]; save(); }); }
+function renderReports(){ const map={}; db.students.forEach(s=>(s.payments||[]).forEach(p=>{ const k=p.mode==='Cash'?`Cash (${p.handedTo||'Counter'})`:'Online'; map[k]=map[k]||{count:0,amt:0}; map[k].count++; map[k].amt+=(+p.amount||0); })); reportRows.innerHTML=Object.entries(map).map(([k,v])=>`<tr><td>${k}</td><td>${v.count}</td><td><b>₹${v.amt}</b></td></tr>`).join('')||'<tr><td colspan="3">Koi payment nahi</td></tr>'; }
+function renderSettingsForm(){ hdrLibName.textContent=db.settings.name; cfgName.value=db.settings.name||''; cfgPhone.value=db.settings.phone||''; cfgUpi.value=db.settings.upi||''; cfgAddress.value=db.settings.address||''; cfgStaff.value=(db.settings.staff||[]).join(', '); cfgFooter.value=db.settings.footer||''; cfgExpiry.value=db.settings.expiryDate||''; usedCodesInfo.textContent=`Used Codes: ${(db.settings.usedCodes||[]).length}`; }
+function renderAll(){ renderSettingsForm(); renderKPIs(); renderStudents(); renderSeatMap(); renderSeatShiftTable(); renderReminders(); renderExpenses(); renderAttendance(); renderReports(); applyRole(); checkLicense(); }
+
+refDate.value=todayStr(); sDoa.value=todayStr(); eDate.value=todayStr();
+populateStaffDropdowns(); toggleInitCash(); fillShiftSelect(sShift,'S-01'); renderAll();
+</script>
+</body>
+</html>
